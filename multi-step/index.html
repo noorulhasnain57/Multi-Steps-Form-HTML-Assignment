@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Multi-Step Registration Form</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="form-card">
+    <h1>Registration Form</h1>
+    <p class="intro">Complete all three steps to submit your details.</p>
+
+    <div class="progress">
+      <div class="step-marker active"><span>1</span>Personal</div>
+      <div class="step-marker"><span>2</span>Account</div>
+      <div class="step-marker"><span>3</span>Review</div>
+    </div>
+
+    <form id="multiStepForm">
+      <section class="form-step active">
+        <h2>Personal Details</h2>
+
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" type="text"
+                 placeholder="Enter your full name" required>
+        </div>
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email"
+                 placeholder="you@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <input id="phone" name="phone" type="tel"
+                 placeholder="Enter your phone number" required>
+        </div>
+      </section>
+
+      <section class="form-step">
+        <h2>Account Details</h2>
+
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text"
+                 placeholder="Choose a username" minlength="3" required>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password"
+                 placeholder="At least 6 characters" minlength="6" required>
+        </div>
+
+        <div class="field">
+          <label for="country">Country</label>
+          <select id="country" name="country" required>
+            <option value="">Choose your country</option>
+            <option>Pakistan</option>
+            <option>India</option>
+            <option>Bangladesh</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="form-step">
+        <h2>Review Your Details</h2>
+        <div class="review-box" id="reviewDetails"></div>
+        <p>Check your information, then press Submit.</p>
+      </section>
+
+      <div class="buttons">
+        <button class="back" id="backButton" type="button" hidden>Back</button>
+        <button id="nextButton" type="button">Next</button>
+        <button id="submitButton" type="submit" hidden>Submit</button>
+      </div>
+    </form>
+
+    <div class="success" id="successMessage">
+      <strong>Form submitted successfully!</strong><br>
+      Thank you for completing the registration form.
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById("multiStepForm");
+    const steps = [...document.querySelectorAll(".form-step")];
+    const markers = [...document.querySelectorAll(".step-marker")];
+    const backButton = document.getElementById("backButton");
+    const nextButton = document.getElementById("nextButton");
+    const submitButton = document.getElementById("submitButton");
+    const reviewDetails = document.getElementById("reviewDetails");
+    const successMessage = document.getElementById("successMessage");
+
+    let currentStep = 0;
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[character]);
+    }
+
+    function showStep(index) {
+      currentStep = index;
+
+      steps.forEach((step, i) => {
+        step.classList.toggle("active", i === currentStep);
+      });
+
+      markers.forEach((marker, i) => {
+        marker.classList.toggle("active", i <= currentStep);
+      });
+
+      backButton.hidden = currentStep === 0;
+      nextButton.hidden = currentStep === steps.length - 1;
+      submitButton.hidden = currentStep !== steps.length - 1;
+
+      if (currentStep === 2) {
+        const data = new FormData(form);
+
+        reviewDetails.innerHTML = `
+          <strong>Name:</strong> ${escapeHTML(data.get("fullName"))}<br>
+          <strong>Email:</strong> ${escapeHTML(data.get("email"))}<br>
+          <strong>Phone:</strong> ${escapeHTML(data.get("phone"))}<br>
+          <strong>Username:</strong> ${escapeHTML(data.get("username"))}<br>
+          <strong>Country:</strong> ${escapeHTML(data.get("country"))}
+        `;
+      }
+    }
+
+    nextButton.addEventListener("click", () => {
+      const fields = steps[currentStep].querySelectorAll("input, select");
+
+      for (const field of fields) {
+        if (!field.reportValidity()) return;
+      }
+
+      showStep(currentStep + 1);
+    });
+
+    backButton.addEventListener("click", () => {
+      showStep(currentStep - 1);
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      form.hidden = true;
+      document.querySelector(".progress").hidden = true;
+      successMessage.classList.add("show");
+    });
+  </script>
+</body>
+</html>
